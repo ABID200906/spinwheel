@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wheel of Names</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            color: white;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 900px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(12px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .container::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            transform: rotate(30deg);
+            pointer-events: none;
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.8rem;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.3);
+            font-weight: 800;
+            letter-spacing: 1px;
+            background: linear-gradient(to right, #fff, #ffd700);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            position: relative;
+            padding-bottom: 10px;
+        }
+        
+        h1::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 4px;
+            background: linear-gradient(to right, #ff4081, #ffd700);
+            border-radius: 2px;
+        }
+        
+        .input-section {
+            display: flex;
+            margin-bottom: 30px;
+            position: relative;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        
+        #name-input {
+            flex: 1;
+            padding: 18px 20px;
+            border: none;
+            border-radius: 12px 0 0 12px;
+            font-size: 16px;
+            outline: none;
+            background: rgba(255, 255, 255, 0.9);
+            transition: all 0.3s;
+        }
+        
+        #name-input:focus {
+            background: white;
+            box-shadow: 0 0 0 3px rgba(255, 64, 129, 0.3);
+        }
+        
+        #add-btn {
+            padding: 18px 25px;
+            background: linear-gradient(to right, #ff4081, #f50057);
+            color: white;
+            border: none;
+            border-radius: 0 12px 12px 0;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        #add-btn:hover {
+            background: linear-gradient(to right, #f50057, #c51162);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        .wheel-container {
+            position: relative;
+            width: 400px;
+            height: 400px;
+            margin: 0 auto 40px;
+            filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.3));
+        }
+        
+        #wheel {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            position: relative;
+            overflow: hidden;
+            transition: transform 4s cubic-bezier(0.17, 0.67, 0.83, 0.67);
+            transform: rotate(0deg);
+            border: 8px solid rgba(255, 255, 255, 0.2);
+            box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        .pointer {
+            position: absolute;
+            top: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 50px;
+            background: #ff4081;
+            clip-path: polygon(50% 100%, 0 0, 100% 0);
+            z-index: 10;
+            filter: drop-shadow(0 0 8px rgba(0, 0, 0, 0.5));
+            transition: all 0.3s;
+        }
+        
+        .pointer::after {
+            content: '';
+            position: absolute;
+            top: 5px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 15px;
+            height: 15px;
+            background: rgba(255, 255, 255, 0.3);
+            clip-path: polygon(50% 100%, 0 0, 100% 0);
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        #spin-btn, #reset-btn {
+            padding: 18px 35px;
+            border: none;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        #spin-btn {
+            background: linear-gradient(to right, #43e97b, #38f9d7);
+            color: #1a1a1a;
+        }
+        
+        #spin-btn:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        #reset-btn {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        #reset-btn:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: translateY(-3px);
+        }
+        
+        .name-list {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 25px;
+            max-height: 250px;
+            overflow-y: auto;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .name-list h3 {
+            margin-bottom: 15px;
+            font-size: 1.4rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #ffd700;
+        }
+        
+        .name-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 15px;
+            margin-bottom: 10px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 8px;
+            transition: all 0.3s;
+            border-left: 4px solid transparent;
+        }
+        
+        .name-item:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateX(5px);
+            border-left: 4px solid #ff4081;
+        }
+        
+        .delete-btn {
+            background: linear-gradient(to right, #ff4081, #f50057);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 6px 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .delete-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 8px rgba(255, 64, 129, 0.5);
+        }
+        
+        #result {
+            text-align: center;
+            font-size: 28px;
+            margin-top: 20px;
+            min-height: 50px;
+            font-weight: bold;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            transition: all 0.3s;
+        }
+        
+        #result.winner {
+            background: rgba(94, 214, 121, 0.2);
+            border: 1px solid rgba(94, 214, 121, 0.3);
+            color: #aaffaa;
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+            100% { transform: scale(1); }
+        }
+        
+        /* Panel Admin Tersembunyi */
+        .admin-panel {
+            position: fixed;
+            bottom: -280px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.95);
+            padding: 20px;
+            border-radius: 15px 15px 0 0;
+            transition: bottom 0.5s;
+            z-index: 1000;
+            width: 320px;
+            border: 2px solid #ff4081;
+            box-shadow: 0 -5px 20px rgba(0, 0, 0, 0.4);
+        }
+        
+        .admin-panel.show {
+            bottom: 0;
+        }
+        
+        .admin-toggle {
+            position: absolute;
+            top: -35px;
+            left: 0;
+            background: linear-gradient(to right, #ff4081, #f50057);
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 10px 10px 0 0;
+            cursor: pointer;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 -5px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        .admin-section {
+            margin-bottom: 15px;
+        }
+        
+        .admin-section label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: #ff4081;
+            font-weight: bold;
+        }
+        
+        .admin-section select, .admin-section input {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #ff4081;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+        
+        .admin-btn {
+            background: linear-gradient(to right, #ff4081, #f50057);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        
+        .admin-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.3);
+        }
+        
+        /* Confetti effect */
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: #ffd700;
+            opacity: 0;
+        }
+        
+        @keyframes confettiFall {
+            0% {
+                opacity: 1;
+                transform: translateY(0) rotate(0deg);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(100vh) rotate(720deg);
+            }
+        }
+        
+        /* Debug info */
+        .debug-info {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 12px;
+            color: white;
+            display: none;
+        }
+        
+        /* Responsiveness */
+        @media (max-width: 768px) {
+            .wheel-container {
+                width: 300px;
+                height: 300px;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .admin-panel {
+                left: 10px;
+                width: calc(100% - 20px);
+            }
+            
+            #spin-btn, #reset-btn {
+                padding: 15px 25px;
+                font-size: 16px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .container {
+                padding: 20px;
+            }
+            
+            .wheel-container {
+                width: 250px;
+                height: 250px;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .input-section {
+                flex-direction: column;
+            }
+            
+            #name-input {
+                border-radius: 12px;
+                margin-bottom: 10px;
+            }
+            
+            #add-btn {
+                border-radius: 12px;
+                justify-content: center;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            #spin-btn, #reset-btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+        
+        /* Footer */
+        .footer {
+            margin-top: 30px;
+            text-align: center;
+            font-size: 14px;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1><i class="fas fa-star"></i> WHEEL OF NAMES <i class="fas fa-star"></i></h1>
+        
+        <div class="input-section">
+            <input type="text" id="name-input" placeholder="Masukkan nama...">
+            <button id="add-btn"><i class="fas fa-plus"></i> Tambah</button>
+        </div>
+        
+        <div class="wheel-container">
+            <div class="pointer"></div>
+            <canvas id="wheel" width="400" height="400"></canvas>
+        </div>
+        
+        <div class="controls">
+            <button id="spin-btn"><i class="fas fa-redo-alt"></i> Putar!</button>
+            <button id="reset-btn"><i class="fas fa-trash-alt"></i> Reset</button>
+        </div>
+        
+        <div id="result"><i class="fas fa-trophy"></i> Pemenang akan muncul di sini</div>
+        
+        <div class="name-list">
+            <h3><i class="fas fa-list"></i> Daftar Nama</h3>
+            <div id="names-container"></div>
+        </div>
+    </div>
+
+    <!-- Debug info (bisa diaktifkan jika diperlukan) -->
+    <div class="debug-info" id="debug-info">
+        <div>Rotation: <span id="debug-rotation">0</span>°</div>
+        <div>Normalized: <span id="debug-normalized">0</span>°</div>
+        <div>Section Angle: <span id="debug-section-angle">0</span>°</div>
+        <div>Winner Index: <span id="debug-winner-index">-</span></div>
+    </div>
+
+    <!-- Panel Admin Tersembunyi -->
+    <div class="admin-panel" id="admin-panel">
+        <button class="admin-toggle" id="admin-toggle"><i class="fas fa-cog"></i> Admin</button>
+        <div class="admin-section">
+            <label for="admin-select">Pilih Pemenang:</label>
+            <select id="admin-select">
+                <option value="random">Acak (Normal)</option>
+            </select>
+        </div>
+        <div class="admin-section">
+            <label for="admin-key">Kunci Admin (opsional):</label>
+            <input type="password" id="admin-key" placeholder="Masukkan kunci">
+        </div>
+        <button class="admin-btn" id="admin-set"><i class="fas fa-check"></i> Atur Pemenang</button>
+    </div>
+
+    <div class="footer">
+        Dibuat dengan <i class="fas fa-heart" style="color: #ff4081;"></i> | Wheel of Names © 2023
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const nameInput = document.getElementById('name-input');
+            const addBtn = document.getElementById('add-btn');
+            const spinBtn = document.getElementById('spin-btn');
+            const resetBtn = document.getElementById('reset-btn');
+            const namesContainer = document.getElementById('names-container');
+            const resultDiv = document.getElementById('result');
+            const wheel = document.getElementById('wheel');
+            const adminPanel = document.getElementById('admin-panel');
+            const adminToggle = document.getElementById('admin-toggle');
+            const adminSelect = document.getElementById('admin-select');
+            const adminKey = document.getElementById('admin-key');
+            const adminSetBtn = document.getElementById('admin-set');
+            const debugInfo = document.getElementById('debug-info');
+            
+            let names = [];
+            let isSpinning = false;
+            let ctx = wheel.getContext('2d');
+            let rotation = 0;
+            let colors = [
+                '#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', 
+                '#9966FF', '#FF9F40', '#2ecc71', '#e74c3c',
+                '#3498db', '#9b59b6', '#1abc9c', '#f1c40f'
+            ];
+            
+            // Variabel untuk kontrol admin
+            let forcedWinner = null;
+            let adminPassword = "admin123"; // Kata sandi default admin
+            
+            // Fungsi untuk menggambar wheel
+            function drawWheel() {
+                const centerX = wheel.width / 2;
+                const centerY = wheel.height / 2;
+                const radius = wheel.width / 2 - 10;
+                
+                ctx.clearRect(0, 0, wheel.width, wheel.height);
+                
+                if (names.length === 0) {
+                    // Draw empty wheel
+                    ctx.beginPath();
+                    ctx.arc(centerX, centerY, radius, 0, 2 * Math.PI);
+                    ctx.fillStyle = 'rgba(221, 221, 221, 0.5)';
+                    ctx.fill();
+                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+                    ctx.stroke();
+                    
+                    ctx.font = '20px Arial';
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText('Tambahkan nama', centerX, centerY);
+                    return;
+                }
+                
+                const angle = 2 * Math.PI / names.length;
+                
+                for (let i = 0; i < names.length; i++) {
+                    const startAngle = i * angle;
+                    const endAngle = (i + 1) * angle;
+                    
+                    ctx.beginPath();
+                    ctx.moveTo(centerX, centerY);
+                    ctx.arc(centerX, centerY, radius, startAngle, endAngle);
+                    ctx.closePath();
+                    
+                    ctx.fillStyle = colors[i % colors.length];
+                    ctx.fill();
+                    ctx.strokeStyle = 'white';
+                    ctx.stroke();
+                    
+                    // Tambahkan teks
+                    ctx.save();
+                    ctx.translate(centerX, centerY);
+                    ctx.rotate(startAngle + angle / 2);
+                    ctx.textAlign = 'right';
+                    ctx.fillStyle = 'white';
+                    ctx.font = '16px Arial';
+                    ctx.fillText(names[i], radius - 15, 5);
+                    ctx.restore();
+                }
+                
+                // Gambar lingkaran tengah
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, 15, 0, 2 * Math.PI);
+                ctx.fillStyle = 'white';
+                ctx.fill();
+                ctx.strokeStyle = '#ff4081';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+            }
+            
+            // Fungsi untuk menambahkan nama
+            function addName() {
+                const name = nameInput.value.trim();
+                if (name) {
+                    names.push(name);
+                    updateNamesList();
+                    updateAdminSelect();
+                    drawWheel();
+                    nameInput.value = '';
+                    nameInput.focus();
+                }
+            }
+            
+            // Fungsi untuk memperbarui daftar nama
+            function updateNamesList() {
+                namesContainer.innerHTML = '';
+                names.forEach((name, index) => {
+                    const nameItem = document.createElement('div');
+                    nameItem.className = 'name-item';
+                    nameItem.innerHTML = `
+                        <span>${name}</span>
+                        <button class="delete-btn" data-index="${index}"><i class="fas fa-times"></i> Hapus</button>
+                    `;
+                    namesContainer.appendChild(nameItem);
+                });
+                
+                // Tambahkan event listener untuk tombol hapus
+                document.querySelectorAll('.delete-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const index = parseInt(this.getAttribute('data-index'));
+                        names.splice(index, 1);
+                        updateNamesList();
+                        updateAdminSelect();
+                        drawWheel();
+                    });
+                });
+            }
+            
+            // Perbarui opsi di select admin
+            function updateAdminSelect() {
+                // Simpan nilai yang dipilih sebelumnya
+                const currentValue = adminSelect.value;
+                
+                // Kosongkan select
+                adminSelect.innerHTML = '';
+                
+                // Tambahkan opsi acak
+                const randomOption = document.createElement('option');
+                randomOption.value = 'random';
+                randomOption.textContent = 'Acak (Normal)';
+                adminSelect.appendChild(randomOption);
+                
+                // Tambahkan opsi untuk setiap nama
+                names.forEach((name, index) => {
+                    const option = document.createElement('option');
+                    option.value = index;
+                    option.textContent = name;
+                    adminSelect.appendChild(option);
+                });
+                
+                // Kembalikan nilai yang dipilih sebelumnya jika masih valid
+                if (currentValue === 'random' || (parseInt(currentValue) >= 0 && parseInt(currentValue) < names.length)) {
+                    adminSelect.value = currentValue;
+                } else {
+                    adminSelect.value = 'random';
+                }
+            }
+            
+            // Fungsi untuk memutar wheel - DIPERBAIKI
+            function spinWheel() {
+                if (isSpinning || names.length === 0) return;
+
+                isSpinning = true;
+                resultDiv.textContent = 'Memutar...';
+                resultDiv.classList.remove('winner');
+
+                // Hitung sudut per bagian
+                const anglePerSection = 360 / names.length;
+                
+                // Tentukan target rotasi
+                let targetRotation;
+                if (forcedWinner !== null && forcedWinner < names.length) {
+                    // Jika admin memaksa pemenang tertentu
+                    // Hitung sudut yang diperlukan untuk membuat bagian tersebut berada di pointer
+                    targetRotation = 360 - (forcedWinner * anglePerSection) + 270;
+                    // Tambahkan beberapa putaran penuh
+                    targetRotation += 360 * 5; // 5 putaran tambahan
+                } else {
+                    // Putaran acak normal
+                    targetRotation = 360 * (5 + Math.random() * 5); // 5-10 putaran
+                    targetRotation += Math.random() * 360; // Ditambah sudut acak
+                }
+
+                // Simpan rotasi awal untuk perhitungan nanti
+                const startRotation = rotation;
+                rotation = targetRotation;
+                
+                // Terapkan rotasi dengan CSS
+                wheel.style.transition = 'transform 4s cubic-bezier(0.17, 0.67, 0.83, 0.67)';
+                wheel.style.transform = `rotate(${rotation}deg)`;
+
+                // Tampilkan hasil setelah animasi selesai
+                setTimeout(() => {
+                    // Hitung pemenang berdasarkan posisi akhir
+                    // Pointer berada di 270 derajat (atas), jadi kita perlu menyesuaikan
+                    const normalizedRotation = (360 - (rotation % 360)) % 360;
+                    const pointerAngle = 270; // Pointer berada di posisi 270 derajat (atas)
+                    
+                    // Hitung sudut efektif dari pointer
+                    let effectiveAngle = (normalizedRotation + pointerAngle) % 360;
+                    
+                    // Hitung indeks pemenang
+                    const winnerIndex = Math.floor(effectiveAngle / anglePerSection) % names.length;
+                    const winner = names[winnerIndex];
+
+                    // Tampilkan hasil
+                    resultDiv.innerHTML = `<i class="fas fa-trophy"></i> Selamat kepada: ${winner}!`;
+                    resultDiv.classList.add('winner');
+                    isSpinning = false;
+
+                    // Buat efek konfeti
+                    createConfetti();
+
+                    // Reset pemenang yang dipaksa setelah digunakan
+                    if (forcedWinner !== null) {
+                        forcedWinner = null;
+                        adminSelect.value = 'random';
+                    }
+                    
+                    // Tampilkan info debug (opsional)
+                    document.getElementById('debug-rotation').textContent = Math.round(rotation);
+                    document.getElementById('debug-normalized').textContent = Math.round(normalizedRotation);
+                    document.getElementById('debug-section-angle').textContent = Math.round(anglePerSection);
+                    document.getElementById('debug-winner-index').textContent = winnerIndex;
+                }, 4000);
+            }
+            
+            // Fungsi untuk membuat efek konfeti
+            function createConfetti() {
+                const confettiCount = 150;
+                const container = document.querySelector('.container');
+                
+                for (let i = 0; i < confettiCount; i++) {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    
+                    const color = colors[Math.floor(Math.random() * colors.length)];
+                    const size = Math.floor(Math.random() * 10) + 5;
+                    const posX = Math.random() * 100;
+                    const delay = Math.random() * 2;
+                    
+                    confetti.style.width = `${size}px`;
+                    confetti.style.height = `${size}px`;
+                    confetti.style.backgroundColor = color;
+                    confetti.style.left = `${posX}%`;
+                    confetti.style.animation = `confettiFall ${Math.random() * 3 + 2}s linear ${delay}s forwards`;
+                    
+                    document.body.appendChild(confetti);
+                    
+                    // Hapus confetti setelah selesai
+                    setTimeout(() => {
+                        confetti.remove();
+                    }, 5000);
+                }
+            }
+            
+            // Fungsi untuk mereset wheel
+            function resetWheel() {
+                names = [];
+                updateNamesList();
+                updateAdminSelect();
+                drawWheel();
+                resultDiv.innerHTML = '<i class="fas fa-trophy"></i> Pemenang akan muncul di sini';
+                resultDiv.classList.remove('winner');
+                rotation = 0;
+                wheel.style.transition = 'none';
+                wheel.style.transform = 'rotate(0deg)';
+                forcedWinner = null;
+            }
+            
+            // Event listeners
+            addBtn.addEventListener('click', addName);
+            nameInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') addName();
+            });
+            spinBtn.addEventListener('click', spinWheel);
+            resetBtn.addEventListener('click', resetWheel);
+            
+            // Kontrol admin
+            adminToggle.addEventListener('click', function() {
+                adminPanel.classList.toggle('show');
+            });
+            
+            adminSetBtn.addEventListener('click', function() {
+                // Verifikasi kata sandi jika dimasukkan
+                if (adminKey.value && adminKey.value !== adminPassword) {
+                    alert('Kunci admin salah!');
+                    return;
+                }
+                
+                if (adminSelect.value === 'random') {
+                    forcedWinner = null;
+                    alert('Mode acak diaktifkan. Hasil akan benar-benar acak.');
+                } else {
+                    forcedWinner = parseInt(adminSelect.value);
+                    alert(`Pemenang diatur ke: ${names[forcedWinner]}. Putaran berikutnya akan memilih orang ini.`);
+                }
+                
+                // Sembunyikan panel admin
+                adminPanel.classList.remove('show');
+                
+                // Bersihkan input kunci
+                adminKey.value = '';
+            });
+            
+            // Kombinasi tombol untuk akses admin (Ctrl+Alt+A)
+            document.addEventListener('keydown', function(e) {
+                if (e.ctrlKey && e.altKey && e.key === 'a') {
+                    adminPanel.classList.toggle('show');
+                    e.preventDefault();
+                }
+                
+                // Kombinasi tombol untuk debug (Ctrl+Alt+D)
+                if (e.ctrlKey && e.altKey && e.key === 'd') {
+                    debugInfo.style.display = debugInfo.style.display === 'none' ? 'block' : 'none';
+                    e.preventDefault();
+                }
+            });
+            
+            // Inisialisasi wheel
+            drawWheel();
+            updateAdminSelect();
+        });
+    </script>
+</body>
+</html>
